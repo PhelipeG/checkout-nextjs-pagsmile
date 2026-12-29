@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:static",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
+    "test:watch": "vitest",
+    "check:static": "node scripts/check-no-server.mjs",
     "lint": "eslint"
   },
   "dependencies": {
