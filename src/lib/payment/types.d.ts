@@ -27,5 +27,9 @@ export type PaymentResult = {
 export interface PaymentGateway {
   readonly name: string;
   readonly isMock: boolean; // a UI mostra o selo "Modo demonstração bom para testes e usabilidade" quando true
-  pay(order: CheckoutOrder, signal?: AbortSignal): Promise<PaymentResult>;
+    pay(
+    order: CheckoutOrder,
+    signal?: AbortSignal,
+    onStarted?: () => void,
+  ): Promise<PaymentResult>;
 }

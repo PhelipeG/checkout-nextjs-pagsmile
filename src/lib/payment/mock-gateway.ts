@@ -14,13 +14,21 @@ export class MockGateway implements PaymentGateway {
     this.delayMs = delayMs;
   }
 
-  pay(order: CheckoutOrder, signal?: AbortSignal): Promise<PaymentResult> {
+  pay(
+    order: CheckoutOrder,
+    signal?: AbortSignal,
+    onStarted?: () => void,
+  ): Promise<PaymentResult> {
     return new Promise((resolve) => {
       const cancelled: PaymentResult = { outcome: "cancelled", simulated: true };
+
       if (signal?.aborted) {
         resolve(cancelled);
         return;
       }
+
+      const startedTimer = setTimeout(() => onStarted?.(), this.delayMs * 0.4);
+
       const timer = setTimeout(() => {
         signal?.removeEventListener("abort", onAbort);
         resolve(
@@ -38,7 +46,9 @@ export class MockGateway implements PaymentGateway {
               },
         );
       }, this.delayMs);
+
       const onAbort = () => {
+        clearTimeout(startedTimer);
         clearTimeout(timer);
         resolve(cancelled);
       };
