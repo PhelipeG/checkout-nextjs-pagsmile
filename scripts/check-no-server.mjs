@@ -14,12 +14,12 @@ function walk(dir) {
     if (/^route\.(t|j)sx?$/.test(name)) {
       problems.push(`${path}: Route Handler (API) não é permitido`);
     }
+    const content = readFileSync(path, "utf8");
     // Segredos nunca entram no código do navegador (o bundle é público).
     if (/security[_-]?key/i.test(content)) {
       problems.push(`${path}: referência a "security_key" (segredo) no front-end`);
     }
     if (/\.(t|j)sx?$/.test(name)) {
-      const content = readFileSync(path, "utf8");
       if (/["']use server["']/.test(content)) {
         problems.push(`${path}: Server Action ("use server") não é permitida`);
       }
