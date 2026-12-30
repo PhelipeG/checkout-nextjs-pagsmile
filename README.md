@@ -1,5 +1,7 @@
 # Minha Loja — Checkout front-end com Pagsmile (sandbox)
 
+**Acesse online:** https://checkout-nextjs-pagsmile.vercel.app/
+
 Mini e-commerce **100% front-end** feito para o desafio técnico _Front-end Júnior_ da Juntos Se Faz: catálogo com imagens, carrinho, formulário com validação, endereço de entrega com busca de CEP e fluxo de pagamento com o gateway **Pagsmile** em ambiente de testes.
 
 - **Stack:** Next.js 16 (export estático), React 19, TypeScript, Tailwind CSS 4, React Hook Form + Zod, Vitest + Testing Library.
