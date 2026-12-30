@@ -162,13 +162,13 @@ Antes de cada commit: `npm run typecheck && npm run lint && npm test && npm run 
 
 ## Capturas de tela
 
-| Estado                                     | Imagem                                        |
-| ------------------------------------------ | --------------------------------------------- |
-| Tela inicial                               | ![Tela inicial](docs/01-inicio.png)           |
-| Validação                                  | ![Erros de validação](docs/02-validacao.png)  |
-| Pedido simulado concluído                  | ![Sucesso no mock](docs/03-sucesso-mock.png)  |
-| Falha do sandbox com credenciais fictícias | ![Falha Pagsmile](docs/04-falha-pagsmile.png) |
-| Celular                                    | ![Layout no celular](docs/05-mobile.png)      |
+| Estado                                     | Imagem                                                             |
+| ------------------------------------------ | ------------------------------------------------------------------ |
+| Tela inicial                               | ![Tela inicial](docs/01-inicio.png)                                |
+| Validação                                  | ![Erros de validação](docs/02-validacao.png)                       |
+| Pedido simulado concluído                  | ![Sucesso no mock](docs/03-sucesso-mock.png)                       |
+| Falha do sandbox com credenciais fictícias | ![Falha Pagsmile](docs/04-falha-pagsmile.png)                      |
+| Celular                                    | <img src="docs/05-mobile.png" alt="Layout no celular" width="300"> |
 
 ## Limitações conhecidas
 
