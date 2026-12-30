@@ -1,5 +1,6 @@
 "use client";
 
+import { FlaskConical } from "lucide-react";
 import { useMemo } from "react";
 import { toast } from "sonner";
 
@@ -65,10 +66,10 @@ export function Checkout({ gatewayFactory = createGateway }: Props) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <ProductList products={products} onAdd={add} disabled={busy} />
 
-      <aside className="space-y-8">
+      <aside className="space-y-4">
         <CartSummary
           items={cart}
           totalCents={total}
@@ -82,8 +83,11 @@ export function Checkout({ gatewayFactory = createGateway }: Props) {
         </CustomerForm>
 
         {gateway.isMock && (
-          <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
-            <p className="font-semibold">Modo demonstração</p>
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm">
+            <p className="flex items-center gap-2 font-semibold">
+              <FlaskConical aria-hidden="true" className="size-4 text-amber-700" />
+              Modo demonstração
+            </p>
             {gateway instanceof MockGateway ? (
               <>
                 <p className="mt-1">
@@ -98,7 +102,7 @@ export function Checkout({ gatewayFactory = createGateway }: Props) {
                   value={scenario}
                   disabled={busy}
                   onChange={(e) => handleScenarioChange(e.target.value as MockScenario)}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 disabled:opacity-50"
+                  className="mt-1 h-11 w-full rounded-lg border border-slate-300 bg-white px-2 disabled:opacity-50"
                 >
                   <option value="success">Pagamento aprovado</option>
                   <option value="failed">Pagamento com falha</option>
@@ -106,8 +110,8 @@ export function Checkout({ gatewayFactory = createGateway }: Props) {
               </>
             ) : (
               <p className="mt-1">
-                SDK da Pagsmile ({gateway.name}) com prepay_id simulado: a criação da ordem exige
-                servidor, que este front-end não tem. Nenhuma cobrança real é feita.
+                SDK da {gateway.name} com prepay_id simulado: a criação da ordem exige servidor, que
+                este front-end não tem. Nenhuma cobrança real é feita.
               </p>
             )}
           </div>

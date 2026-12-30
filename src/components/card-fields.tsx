@@ -1,7 +1,8 @@
+import { CreditCard } from "lucide-react";
+
 import { CARD_FIELD_IDS } from "@/lib/payment/pagsmile-sdk";
 
-const inputClass =
-  "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 disabled:opacity-50";
+import { inputClass } from "./input-class";
 
 /**
  * Campos lidos diretamente pelo SDK da Pagsmile (pelos ids). Ficam FORA do
@@ -10,8 +11,11 @@ const inputClass =
  */
 export function CardFields({ disabled }: { disabled?: boolean }) {
   return (
-    <fieldset className="space-y-4 rounded-md border border-slate-200 p-3">
-      <legend className="px-1 text-sm font-semibold">Cartão de crédito</legend>
+    <fieldset className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold">
+        <CreditCard aria-hidden="true" className="size-4 text-indigo-600" />
+        Cartão de crédito
+      </legend>
 
       <div>
         <label htmlFor={CARD_FIELD_IDS.name} className="text-sm font-medium">

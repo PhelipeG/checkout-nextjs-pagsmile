@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Lock, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -9,7 +10,8 @@ import { checkoutFormSchema, CheckoutFormValues } from "@/lib/payment/schema/che
 import { formatCpf } from "@/lib/utils/cpf";
 
 import { AddressFields } from "./address-fields";
-import { inputClass } from "./input-class";
+import { FieldError } from "./field-error";
+import { cardClass, inputClass, sectionTitleClass } from "./input-class";
 
 type Props = {
   onSubmit: (values: CheckoutFormValues) => void;
@@ -49,9 +51,10 @@ export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props)
       )}
       noValidate
       aria-labelledby="form-title"
-      className="space-y-4"
+      className={`${cardClass} space-y-4`}
     >
-      <h2 id="form-title" className="text-xl font-semibold">
+      <h2 id="form-title" className={sectionTitleClass}>
+        <User aria-hidden="true" className="size-5 text-indigo-600" />
         Seus dados
       </h2>
 
@@ -68,11 +71,7 @@ export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props)
           className={inputClass}
           {...register("name")}
         />
-        {errors.name && (
-          <p id="name-error" role="alert" className="mt-1 text-sm text-red-700">
-            {errors.name.message}
-          </p>
-        )}
+        {errors.name && <FieldError id="name-error" message={errors.name.message} />}
       </div>
 
       <div>
@@ -89,11 +88,7 @@ export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props)
           className={inputClass}
           {...register("email")}
         />
-        {errors.email && (
-          <p id="email-error" role="alert" className="mt-1 text-sm text-red-700">
-            {errors.email.message}
-          </p>
-        )}
+        {errors.email && <FieldError id="email-error" message={errors.email.message} />}
       </div>
 
       <div>
@@ -110,11 +105,7 @@ export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props)
           className={inputClass}
           {...register("cpf", { onChange: (e) => setValue("cpf", formatCpf(e.target.value)) })}
         />
-        {errors.cpf && (
-          <p id="cpf-error" role="alert" className="mt-1 text-sm text-red-700">
-            {errors.cpf.message}
-          </p>
-        )}
+        {errors.cpf && <FieldError id="cpf-error" message={errors.cpf.message} />}
       </div>
 
       <AddressFields form={form} errors={errors} disabled={disabled} />
@@ -122,12 +113,13 @@ export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props)
       <button
         type="submit"
         disabled={disabled || !canSubmit}
-        className="w-full rounded-md bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 font-semibold transition-colors text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
+        <Lock aria-hidden="true" className="size-4" />
         Pagar
       </button>
       {!canSubmit && (
-        <p className="text-sm text-slate-600">Adicione ao menos um item para pagar.</p>
+        <p className="text-center text-sm text-slate-600">Adicione ao menos um item para pagar.</p>
       )}
     </form>
   );

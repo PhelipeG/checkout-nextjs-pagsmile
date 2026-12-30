@@ -1,13 +1,29 @@
+import { ShieldCheck, Store } from "lucide-react";
+
+import { CartButton } from "@/components/cart-button";
 import { Checkout } from "@/components/checkout";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-6xl p-6">
-      <h1 className="text-2xl font-bold">Minha Loja</h1>
-      <p className="mt-2 text-slate-600">Checkout com pagamento em ambiente de testes.</p>
-      <div className="mt-8">
+    <>
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/85 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
+            <Store aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">Minha Loja</h1>
+            <p className="flex items-center gap-1 text-xs text-slate-600 sm:text-sm">
+              <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-600" />
+              <span className="truncate">Pagamento em ambiente de testes</span>
+            </p>
+          </div>
+          <CartButton />
+        </div>
+      </header>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <Checkout />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
