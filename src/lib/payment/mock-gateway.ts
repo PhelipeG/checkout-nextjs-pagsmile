@@ -14,11 +14,7 @@ export class MockGateway implements PaymentGateway {
     this.delayMs = delayMs;
   }
 
-  pay(
-    order: CheckoutOrder,
-    signal?: AbortSignal,
-    onStarted?: () => void,
-  ): Promise<PaymentResult> {
+  pay(order: CheckoutOrder, signal?: AbortSignal, onStarted?: () => void): Promise<PaymentResult> {
     return new Promise((resolve) => {
       const cancelled: PaymentResult = { outcome: "cancelled", simulated: true };
 

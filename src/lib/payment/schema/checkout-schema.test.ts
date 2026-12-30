@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { customerSchema } from "./checkout-schema";
 
 const valid = { name: "Ana Souza", email: "ana@example.com", cpf: "111.444.777-35" };

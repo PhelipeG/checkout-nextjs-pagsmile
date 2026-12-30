@@ -1,37 +1,64 @@
 "use client";
 
-import { CustomerFormValues, customerSchema } from "@/lib/payment/schema/checkout-schema";
-import { formatCpf } from "@/lib/utils/cpf";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { checkoutFormSchema, CheckoutFormValues } from "@/lib/payment/schema/checkout-schema";
+import { formatCpf } from "@/lib/utils/cpf";
+
+import { AddressFields } from "./address-fields";
+import { inputClass } from "./input-class";
 
 type Props = {
-  onSubmit: (values: CustomerFormValues) => void;
+  onSubmit: (values: CheckoutFormValues) => void;
   disabled?: boolean;
   canSubmit: boolean;
+  children?: ReactNode; // para testes, não usado na UI
 };
 
-const inputClass =
-  "mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 aria-[invalid=true]:border-red-600 disabled:opacity-50";
-
-export function CustomerForm({ onSubmit, disabled, canSubmit }: Props) {
+export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props) {
+  const form = useForm<CheckoutFormValues>({
+    resolver: zodResolver(checkoutFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      cpf: "",
+      cep: "",
+      street: "",
+      number: "",
+      complement: "",
+      neighborhood: "",
+      city: "",
+      state: "",
+    },
+    mode: "onTouched",
+  });
   const {
     register,
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<CustomerFormValues>({
-    resolver: zodResolver(customerSchema),
-    defaultValues: { name: "", email: "", cpf: "" },
-    mode: "onTouched",
-  });
+  } = form;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate aria-labelledby="form-title" className="space-y-4">
-      <h2 id="form-title" className="text-xl font-semibold">Seus dados</h2>
+    <form
+      onSubmit={handleSubmit(onSubmit, () =>
+        toast.error("Revise os campos destacados", { id: "form-invalid" }),
+      )}
+      noValidate
+      aria-labelledby="form-title"
+      className="space-y-4"
+    >
+      <h2 id="form-title" className="text-xl font-semibold">
+        Seus dados
+      </h2>
 
       <div>
-        <label htmlFor="name" className="text-sm font-medium">Nome completo</label>
+        <label htmlFor="name" className="text-sm font-medium">
+          Nome completo
+        </label>
         <input
           id="name"
           autoComplete="name"
@@ -42,12 +69,16 @@ export function CustomerForm({ onSubmit, disabled, canSubmit }: Props) {
           {...register("name")}
         />
         {errors.name && (
-          <p id="name-error" role="alert" className="mt-1 text-sm text-red-700">{errors.name.message}</p>
+          <p id="name-error" role="alert" className="mt-1 text-sm text-red-700">
+            {errors.name.message}
+          </p>
         )}
       </div>
 
       <div>
-        <label htmlFor="email" className="text-sm font-medium">E-mail</label>
+        <label htmlFor="email" className="text-sm font-medium">
+          E-mail
+        </label>
         <input
           id="email"
           type="email"
@@ -59,12 +90,16 @@ export function CustomerForm({ onSubmit, disabled, canSubmit }: Props) {
           {...register("email")}
         />
         {errors.email && (
-          <p id="email-error" role="alert" className="mt-1 text-sm text-red-700">{errors.email.message}</p>
+          <p id="email-error" role="alert" className="mt-1 text-sm text-red-700">
+            {errors.email.message}
+          </p>
         )}
       </div>
 
       <div>
-        <label htmlFor="cpf" className="text-sm font-medium">CPF</label>
+        <label htmlFor="cpf" className="text-sm font-medium">
+          CPF
+        </label>
         <input
           id="cpf"
           inputMode="numeric"
@@ -76,10 +111,14 @@ export function CustomerForm({ onSubmit, disabled, canSubmit }: Props) {
           {...register("cpf", { onChange: (e) => setValue("cpf", formatCpf(e.target.value)) })}
         />
         {errors.cpf && (
-          <p id="cpf-error" role="alert" className="mt-1 text-sm text-red-700">{errors.cpf.message}</p>
+          <p id="cpf-error" role="alert" className="mt-1 text-sm text-red-700">
+            {errors.cpf.message}
+          </p>
         )}
       </div>
 
+      <AddressFields form={form} errors={errors} disabled={disabled} />
+      {children}
       <button
         type="submit"
         disabled={disabled || !canSubmit}
@@ -87,7 +126,9 @@ export function CustomerForm({ onSubmit, disabled, canSubmit }: Props) {
       >
         Pagar
       </button>
-      {!canSubmit && <p className="text-sm text-slate-600">Adicione ao menos um item para pagar.</p>}
+      {!canSubmit && (
+        <p className="text-sm text-slate-600">Adicione ao menos um item para pagar.</p>
+      )}
     </form>
   );
 }

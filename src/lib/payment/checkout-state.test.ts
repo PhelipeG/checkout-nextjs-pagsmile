@@ -1,41 +1,56 @@
-import { describe, expect, it } from "vitest";
-import { checkoutReducer, initialCheckoutState } from "./checkout-state";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { useCheckoutStore } from "./checkout-state";
 
 const result = { outcome: "success", simulated: true } as const;
 
-describe("checkoutReducer", () => {
+const store = () => useCheckoutStore.getState();
+
+beforeEach(() => {
+  useCheckoutStore.setState(useCheckoutStore.getInitialState(), true);
+});
+
+describe("useCheckoutStore", () => {
   it("segue o fluxo feliz: idle → loading → started → success", () => {
-    let s = checkoutReducer(initialCheckoutState, { type: "SUBMIT" });
-    expect(s.status).toBe("loading");
-    s = checkoutReducer(s, { type: "STARTED", simulated: true });
-    expect(s.status).toBe("started");
-    s = checkoutReducer(s, { type: "SUCCESS", result });
-    expect(s.status).toBe("success");
+    store().submit();
+    expect(store().checkout.status).toBe("loading");
+    store().markStarted(true);
+    expect(store().checkout.status).toBe("started");
+    store().succeed(result);
+    expect(store().checkout.status).toBe("success");
   });
 
-  it("ignora SUBMIT duplo (evita pagar duas vezes)", () => {
-    const loading = checkoutReducer(initialCheckoutState, { type: "SUBMIT" });
-    expect(checkoutReducer(loading, { type: "SUBMIT" })).toBe(loading);
+  it("ignora submit duplo (evita pagar duas vezes)", () => {
+    store().submit();
+    const loading = store().checkout;
+    store().submit();
+    expect(store().checkout).toBe(loading);
   });
 
   it("permite tentar de novo depois de falha ou cancelamento", () => {
-    const failed = { status: "failed", message: "x" } as const;
-    const cancelled = { status: "cancelled" } as const;
-    expect(checkoutReducer(failed, { type: "SUBMIT" }).status).toBe("loading");
-    expect(checkoutReducer(cancelled, { type: "SUBMIT" }).status).toBe("loading");
+    store().submit();
+    store().fail("x");
+    store().submit();
+    expect(store().checkout.status).toBe("loading");
+
+    store().cancel();
+    store().submit();
+    expect(store().checkout.status).toBe("loading");
   });
 
   it("não cancela nem falha quando está parado", () => {
-    expect(checkoutReducer(initialCheckoutState, { type: "CANCEL" })).toBe(
-      initialCheckoutState,
-    );
-    expect(
-      checkoutReducer(initialCheckoutState, { type: "FAIL", message: "x" }),
-    ).toBe(initialCheckoutState);
+    const idle = store().checkout;
+    store().cancel();
+    store().fail("x");
+    expect(store().checkout).toBe(idle);
   });
 
-  it("RESET volta ao início", () => {
-    const failed = { status: "failed", message: "x" } as const;
-    expect(checkoutReducer(failed, { type: "RESET" })).toEqual(initialCheckoutState);
+  it("reset volta ao início sem perder o cenário escolhido", () => {
+    store().setScenario("failed");
+    store().submit();
+    store().fail("x");
+    store().reset();
+    expect(store().checkout).toEqual({ status: "idle" });
+    expect(store().scenario).toBe("failed");
   });
 });

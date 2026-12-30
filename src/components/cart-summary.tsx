@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { MAX_QUANTITY } from "@/lib/cart";
 import type { CartItem } from "@/lib/payment/types";
 import { formatBRL } from "@/lib/utils/format";
@@ -10,10 +12,50 @@ type Props = {
   disabled?: boolean;
 };
 
+type QuantityInputProps = {
+  id: string;
+  quantity: number;
+  onChange: (quantity: number) => void;
+  disabled?: boolean;
+};
+
+/**
+ * Deixa o campo vazio enquanto a pessoa apaga para digitar outro número.
+ * Só valores a partir de 1 vão para o carrinho; remover é pelo botão "Remover".
+ */
+function QuantityInput({ id, quantity, onChange, disabled }: QuantityInputProps) {
+  // Texto ainda não aplicado; null = mostrar a quantidade do carrinho.
+  const [draft, setDraft] = useState<string | null>(null);
+
+  return (
+    <input
+      id={id}
+      type="number"
+      min={1}
+      max={MAX_QUANTITY}
+      value={draft ?? quantity}
+      disabled={disabled}
+      onChange={(e) => {
+        const value = Number(e.target.value); // "" vira 0
+        if (value >= 1) {
+          setDraft(null);
+          onChange(value);
+        } else {
+          setDraft(e.target.value);
+        }
+      }}
+      onBlur={() => setDraft(null)}
+      className="w-16 rounded-md border border-slate-300 px-2 py-1 text-center disabled:opacity-50"
+    />
+  );
+}
+
 export function CartSummary({ items, totalCents, onQuantityChange, onRemove, disabled }: Props) {
   return (
     <section aria-labelledby="cart-title">
-      <h2 id="cart-title" className="mb-3 text-xl font-semibold">Carrinho</h2>
+      <h2 id="cart-title" className="mb-3 text-xl font-semibold">
+        Carrinho
+      </h2>
 
       {items.length === 0 ? (
         <p className="rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-600">
@@ -30,15 +72,11 @@ export function CartSummary({ items, totalCents, onQuantityChange, onRemove, dis
               <label className="sr-only" htmlFor={`qty-${item.id}`}>
                 Quantidade de {item.name}
               </label>
-              <input
+              <QuantityInput
                 id={`qty-${item.id}`}
-                type="number"
-                min={1}
-                max={MAX_QUANTITY}
-                value={item.quantity}
+                quantity={item.quantity}
                 disabled={disabled}
-                onChange={(e) => onQuantityChange(item.id, Number(e.target.value))}
-                className="w-16 rounded-md border border-slate-300 px-2 py-1 text-center disabled:opacity-50"
+                onChange={(quantity) => onQuantityChange(item.id, quantity)}
               />
               <button
                 type="button"

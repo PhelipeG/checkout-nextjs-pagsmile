@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { MAX_QUANTITY, addItem, removeItem, setQuantity, totalCents } from "./cart";
-import { formatBRL } from "./utils/format";
 import { products } from "@/data/products";
+
+import { addItem, MAX_QUANTITY, removeItem, setQuantity, totalCents } from "./cart";
+import { formatBRL } from "./utils/format";
 
 const [camiseta, caneca] = products;
 

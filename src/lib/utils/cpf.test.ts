@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { formatCpf, isValidCpf, onlyDigits } from "./cpf";
 
 describe("cpf", () => {

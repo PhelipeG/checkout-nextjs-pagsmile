@@ -1,4 +1,5 @@
 import type { Product } from "@/data/products";
+
 import type { CartItem } from "./payment/types";
 
 export const MAX_QUANTITY = 10;
@@ -6,7 +7,10 @@ export const MAX_QUANTITY = 10;
 export function addItem(cart: CartItem[], product: Product): CartItem[] {
   const existing = cart.find((i) => i.id === product.id);
   if (!existing) {
-    return [...cart, { id: product.id, name: product.name, priceCents: product.priceCents, quantity: 1 }];
+    return [
+      ...cart,
+      { id: product.id, name: product.name, priceCents: product.priceCents, quantity: 1 },
+    ];
   }
   return setQuantity(cart, product.id, existing.quantity + 1);
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { MockGateway } from "./mock-gateway";
 import type { CheckoutOrder } from "./types";
 
@@ -6,6 +7,15 @@ const order: CheckoutOrder = {
   items: [{ id: "1", name: "Camiseta", priceCents: 5990, quantity: 1 }],
   totalCents: 5990,
   customer: { name: "Ana", email: "ana@example.com", cpf: "11144477735" },
+  address: {
+    cep: "01001000",
+    street: "Praça da Sé",
+    number: "1",
+    complement: "",
+    neighborhood: "Sé",
+    city: "São Paulo",
+    state: "SP",
+  },
 };
 
 describe("MockGateway", () => {

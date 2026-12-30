@@ -1,7 +1,6 @@
-
-import { isValidCpf } from "@/lib/utils/cpf";
 import { z } from "zod";
 
+import { isValidCpf, onlyDigits } from "@/lib/utils/cpf";
 
 export const customerSchema = z.object({
   name: z
@@ -13,4 +12,20 @@ export const customerSchema = z.object({
   cpf: z.string().refine(isValidCpf, "CPF inválido"),
 });
 
-export type CustomerFormValues = z.infer<typeof customerSchema>;
+export const addressSchema = z.object({
+  cep: z.string().refine((v) => onlyDigits(v).length === 8, "Informe um CEP com 8 dígitos"),
+  street: z.string().trim().min(1, "Informe a rua"),
+  number: z.string().trim().min(1, "Informe o número"),
+  complement: z.string().trim(),
+  neighborhood: z.string().trim().min(1, "Informe o bairro"),
+  city: z.string().trim().min(1, "Informe a cidade"),
+  state: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/, "UF inválida"),
+});
+
+export const checkoutFormSchema = customerSchema.extend(addressSchema.shape);
+
+export type CheckoutFormValues = z.infer<typeof checkoutFormSchema>;
