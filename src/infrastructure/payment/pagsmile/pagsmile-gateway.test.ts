@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { CheckoutOrder } from "@/domain/order";
+
 import { readPagsmileConfig } from "./pagsmile-config";
 import { PagsmileGateway } from "./pagsmile-gateway";
-import type { PagsmileGlobal } from "./pagsmile-sdk";
+import { CARD_FIELD_IDS, type PagsmileGlobal } from "./pagsmile-sdk";
 import { MockPrepayIdProvider } from "./prepay";
-import type { CheckoutOrder } from "./types";
 
 const config = { appId: "app_123", publicKey: "pk_test_abc", env: "sandbox" } as const;
 
@@ -69,7 +70,7 @@ describe("PagsmileGateway", () => {
   it("continua marcado como demonstração enquanto o prepay_id for falso", () => {
     const gw = new PagsmileGateway(config, new MockPrepayIdProvider());
     expect(gw.isMock).toBe(true);
-    expect(gw.requiresCardFields).toBe(true);
+    expect(gw.cardFieldIds).toEqual(CARD_FIELD_IDS);
   });
 
   it("devolve failed quando o SDK rejeita", async () => {

@@ -1,4 +1,4 @@
-import type { CheckoutOrder } from "./types";
+import type { CheckoutOrder } from "@/domain/order";
 
 /**
  * O prepay_id só pode ser criado no SERVIDOR (POST /trade/create, com a chave

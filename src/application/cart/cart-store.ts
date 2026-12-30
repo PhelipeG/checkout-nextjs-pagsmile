@@ -1,9 +1,7 @@
 import { create } from "zustand";
 
-import type { Product } from "@/data/products";
-
-import { addItem, removeItem, setQuantity } from "./cart";
-import type { CartItem } from "./payment/types";
+import { addItem, type CartItem, removeItem, setQuantity } from "@/domain/cart";
+import type { Product } from "@/domain/product";
 
 type CartStore = {
   items: CartItem[];

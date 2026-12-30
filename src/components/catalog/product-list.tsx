@@ -1,10 +1,9 @@
 import { Package, Plus } from "lucide-react";
 import Image from "next/image";
 
-import type { Product } from "@/data/products";
-import { formatBRL } from "@/lib/utils/format";
-
-import { sectionTitleClass } from "./input-class";
+import { sectionTitleClass } from "@/components/ui/styles";
+import { formatBRL } from "@/domain/money";
+import type { Product } from "@/domain/product";
 
 type Props = { products: Product[]; onAdd: (product: Product) => void; disabled?: boolean };
 

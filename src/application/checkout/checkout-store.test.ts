@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { useCheckoutStore } from "./checkout-state";
+import { useCheckoutStore } from "./checkout-store";
 
 const result = { outcome: "success", simulated: true } as const;
 

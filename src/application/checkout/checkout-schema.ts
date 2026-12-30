@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { isValidCpf, onlyDigits } from "@/lib/utils/cpf";
+import { isCompleteCep } from "@/domain/address";
+import { isValidCpf } from "@/domain/cpf";
 
 export const customerSchema = z.object({
   name: z
@@ -13,7 +14,7 @@ export const customerSchema = z.object({
 });
 
 export const addressSchema = z.object({
-  cep: z.string().refine((v) => onlyDigits(v).length === 8, "Informe um CEP com 8 dígitos"),
+  cep: z.string().refine(isCompleteCep, "Informe um CEP com 8 dígitos"),
   street: z.string().trim().min(1, "Informe a rua"),
   number: z.string().trim().min(1, "Informe o número"),
   complement: z.string().trim(),

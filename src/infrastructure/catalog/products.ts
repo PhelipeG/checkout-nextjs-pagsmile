@@ -1,10 +1,4 @@
-export type Product = {
-  id: string;
-  name: string;
-  description: string;
-  priceCents: number;
-  image: string;
-};
+import type { Product } from "@/domain/product";
 
 // Fotos do Unsplash (https://unsplash.com/license), copiadas para public/products/
 // para a página não depender de um site externo.

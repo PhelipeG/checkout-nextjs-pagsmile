@@ -1,29 +1,4 @@
-export type CartItem = {
-  id: string;
-  name: string;
-  /** Preço em centavos (inteiro) para evitar erro de ponto flutuante. */
-  priceCents: number;
-  quantity: number;
-};
-
-export type Customer = { name: string; email: string; cpf: string };
-
-export type Address = {
-  cep: string;
-  street: string;
-  number: string;
-  complement: string;
-  neighborhood: string;
-  city: string;
-  state: string;
-};
-
-export type CheckoutOrder = {
-  items: CartItem[];
-  totalCents: number;
-  customer: Customer;
-  address: Address;
-};
+import type { CheckoutOrder } from "./order";
 
 export type PaymentOutcome = "success" | "cancelled" | "failed";
 
@@ -35,9 +10,26 @@ export type PaymentResult = {
   simulated: boolean;
 };
 
+/** Resultado que a pessoa escolhe ver no modo demonstração. */
+export type PaymentScenario = "success" | "failed";
+
+/** Ids dos inputs do cartão na página. */
+export type CardFieldIds = {
+  name: string;
+  number: string;
+  expMonth: string;
+  expYear: string;
+  cvv: string;
+};
+
+/** Contrato que todo meio de pagamento cumpre. A tela só conhece isto. */
 export interface PaymentGateway {
   readonly name: string;
-  readonly isMock: boolean; // a UI mostra o selo "Modo demonstração bom para testes e usabilidade" quando true
-  readonly requiresCardFields?: boolean; // true quando o gateway exige que o usuário digite os dados do cartão (ex.: Cielo, Pagar.me)
+  /** true = nenhuma cobrança real; a tela mostra "Modo demonstração". */
+  readonly isMock: boolean;
+  /** true = respeita o PaymentScenario; a tela mostra o seletor de cenário. */
+  readonly supportsScenarios?: boolean;
+  /** Presente quando o gateway lê o cartão direto da página, por estes ids. */
+  readonly cardFieldIds?: CardFieldIds;
   pay(order: CheckoutOrder, signal?: AbortSignal, onStarted?: () => void): Promise<PaymentResult>;
 }

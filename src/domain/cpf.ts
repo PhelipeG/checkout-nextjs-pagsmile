@@ -1,6 +1,4 @@
-export function onlyDigits(value: string): string {
-  return value.replace(/\D/g, "");
-}
+import { onlyDigits } from "./digits";
 
 /** "11144477735" → "111.444.777-35" (aceita entrada parcial, para máscara). */
 export function formatCpf(value: string): string {

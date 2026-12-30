@@ -6,21 +6,27 @@ import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { checkoutFormSchema, CheckoutFormValues } from "@/lib/payment/schema/checkout-schema";
-import { formatCpf } from "@/lib/utils/cpf";
+import {
+  checkoutFormSchema,
+  type CheckoutFormValues,
+} from "@/application/checkout/checkout-schema";
+import { Field } from "@/components/ui/field";
+import { cardClass, sectionTitleClass } from "@/components/ui/styles";
+import type { AddressLookup } from "@/domain/address";
+import { formatCpf } from "@/domain/cpf";
 
 import { AddressFields } from "./address-fields";
-import { FieldError } from "./field-error";
-import { cardClass, inputClass, sectionTitleClass } from "./input-class";
 
 type Props = {
   onSubmit: (values: CheckoutFormValues) => void;
+  lookupAddress: AddressLookup;
   disabled?: boolean;
   canSubmit: boolean;
-  children?: ReactNode; // para testes, não usado na UI
+  /** Campos extras do gateway, como os do cartão. */
+  children?: ReactNode;
 };
 
-export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props) {
+export function CustomerForm({ onSubmit, lookupAddress, disabled, canSubmit, children }: Props) {
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: {
@@ -58,57 +64,36 @@ export function CustomerForm({ onSubmit, disabled, canSubmit, children }: Props)
         Seus dados
       </h2>
 
-      <div>
-        <label htmlFor="name" className="text-sm font-medium">
-          Nome completo
-        </label>
-        <input
-          id="name"
-          autoComplete="name"
-          disabled={disabled}
-          aria-invalid={!!errors.name}
-          aria-describedby={errors.name ? "name-error" : undefined}
-          className={inputClass}
-          {...register("name")}
-        />
-        {errors.name && <FieldError id="name-error" message={errors.name.message} />}
-      </div>
+      <Field
+        label="Nome completo"
+        autoComplete="name"
+        disabled={disabled}
+        error={errors.name?.message}
+        {...register("name")}
+      />
+      <Field
+        label="E-mail"
+        type="email"
+        autoComplete="email"
+        disabled={disabled}
+        error={errors.email?.message}
+        {...register("email")}
+      />
+      <Field
+        label="CPF"
+        inputMode="numeric"
+        placeholder="000.000.000-00"
+        disabled={disabled}
+        error={errors.cpf?.message}
+        {...register("cpf", { onChange: (e) => setValue("cpf", formatCpf(e.target.value)) })}
+      />
 
-      <div>
-        <label htmlFor="email" className="text-sm font-medium">
-          E-mail
-        </label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          disabled={disabled}
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          className={inputClass}
-          {...register("email")}
-        />
-        {errors.email && <FieldError id="email-error" message={errors.email.message} />}
-      </div>
-
-      <div>
-        <label htmlFor="cpf" className="text-sm font-medium">
-          CPF
-        </label>
-        <input
-          id="cpf"
-          inputMode="numeric"
-          placeholder="000.000.000-00"
-          disabled={disabled}
-          aria-invalid={!!errors.cpf}
-          aria-describedby={errors.cpf ? "cpf-error" : undefined}
-          className={inputClass}
-          {...register("cpf", { onChange: (e) => setValue("cpf", formatCpf(e.target.value)) })}
-        />
-        {errors.cpf && <FieldError id="cpf-error" message={errors.cpf.message} />}
-      </div>
-
-      <AddressFields form={form} errors={errors} disabled={disabled} />
+      <AddressFields
+        form={form}
+        errors={errors}
+        lookupAddress={lookupAddress}
+        disabled={disabled}
+      />
       {children}
       <button
         type="submit"

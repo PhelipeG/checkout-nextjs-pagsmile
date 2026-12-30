@@ -1,6 +1,6 @@
 import { Ban, CircleCheck, CircleX, LoaderCircle, RotateCcw, ShoppingBag, X } from "lucide-react";
 
-import type { CheckoutState } from "@/lib/payment/checkout-state";
+import type { CheckoutState } from "@/application/checkout/checkout-store";
 
 type Props = {
   state: CheckoutState;

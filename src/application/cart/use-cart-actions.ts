@@ -2,9 +2,10 @@
 
 import { toast } from "sonner";
 
-import type { Product } from "@/data/products";
-import { MAX_QUANTITY } from "@/lib/cart";
-import { useCartStore } from "@/lib/cart-state";
+import { MAX_QUANTITY } from "@/domain/cart";
+import type { Product } from "@/domain/product";
+
+import { useCartStore } from "./cart-store";
 
 // Um toast por produto: cliques seguidos atualizam o aviso em vez de empilhar vários.
 const toastId = (productId: string) => `cart-${productId}`;

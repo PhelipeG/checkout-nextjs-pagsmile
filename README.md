@@ -5,7 +5,7 @@
 Mini e-commerce **100% front-end** feito para o desafio técnico _Front-end Júnior_ da Juntos Se Faz: catálogo com imagens, carrinho, formulário com validação, endereço de entrega com busca de CEP e fluxo de pagamento com o gateway **Pagsmile** em ambiente de testes.
 
 - **Stack:** Next.js 16 (export estático), React 19, TypeScript, Tailwind CSS 4, React Hook Form + Zod, Vitest + Testing Library.
-- **Bibliotecas de apoio:** Zustand (estado do carrinho e do checkout), ESLint com `eslint-plugin-import` (regras de importação), Prettier (formatação) Husky (checa formatação, lint e testes antes de cada commit), Sonner (avisos na tela) e Lucide (ícones).
+- **Bibliotecas de apoio:** Zustand (estado do carrinho e do checkout), ESLint com `eslint-plugin-import` (regras de importação e fronteiras entre camadas), Prettier (formatação), Husky (checa formatação, lint e testes antes de cada commit), Sonner (avisos na tela) e Lucide (ícones).
 - **Sem back-end:** não existe API, servidor nem Server Action neste projeto, como o enunciado pede. Um script (`npm run check:static`) roda antes do build e falha se encontrar esse tipo de código.
 
 ## Status da integração com a Pagsmile (leia primeiro)
@@ -14,12 +14,12 @@ Esta seção descreve com exatidão o que foi e o que **não** foi verificado.
 
 **O que foi implementado**
 
-- Adaptador real do **SDK de navegador da Pagsmile** (`src/lib/payment/pagsmile-gateway.ts`): carrega `pagsmile.min.js`, chama `Pagsmile.setPublishableKey` (região `BRA`, `app_id` e `public_key` públicos) e `createOrder`, com os campos do cartão lidos pelo SDK.
+- Adaptador real do **SDK de navegador da Pagsmile** (`src/infrastructure/payment/pagsmile/pagsmile-gateway.ts`): carrega `pagsmile.min.js`, chama `Pagsmile.setPublishableKey` (região `BRA`, `app_id` e `public_key` públicos) e `createOrder`, com os campos do cartão lidos pelo SDK.
 - As credenciais vêm de variáveis `NEXT_PUBLIC_*`. Sem elas, o app roda em **modo demonstração** (mock identificado na tela e por um selo na barra superior).
 
 **O que depende de servidor e está simulado**
 
-- O SDK exige um `prepay_id`, que só pode ser criado no servidor (`POST /trade/create`, com a chave secreta). Como o enunciado proíbe servidor próprio, esse passo fica atrás da interface `PrepayIdProvider` (`src/lib/payment/prepay.ts`) e hoje usa `MockPrepayIdProvider`, que gera um id falso e se declara como mock.
+- O SDK exige um `prepay_id`, que só pode ser criado no servidor (`POST /trade/create`, com a chave secreta). Como o enunciado proíbe servidor próprio, esse passo fica atrás da interface `PrepayIdProvider` (`src/infrastructure/payment/pagsmile/prepay.ts`) e hoje usa `MockPrepayIdProvider`, que gera um id falso e se declara como mock.
 - Por isso a tela mostra **"Modo demonstração"** e o resultado de sucesso se chama **"Pedido simulado concluído"**. Nenhuma aprovação real é simulada como se fosse real.
 - A confirmação final de um pagamento na Pagsmile depende da consulta `/trade/query`, também no servidor. O adaptador diz isso na mensagem de sucesso.
 
@@ -76,40 +76,54 @@ Sem `APP_ID` e `PUBLIC_KEY`, o app usa o mock de demonstração (com seletor de 
 
 ## Catálogo e endereço de entrega
 
-**Catálogo:** oito produtos com foto, descrição e preço, definidos em `src/data/products.ts`. As fotos ficam no próprio projeto (`public/products/`), então a página não depende de um site de imagens no ar. Elas são do Unsplash, cuja [licença](https://unsplash.com/license) permite baixar e usar de graça, sem exigir crédito. A licença não trata de marcas, e as que aparecem nas fotos pertencem aos seus donos.
+**Catálogo:** oito produtos com foto, descrição e preço, definidos em `src/infrastructure/catalog/products.ts`. As fotos ficam no próprio projeto (`public/products/`), então a página não depende de um site de imagens no ar. Elas são do Unsplash, cuja [licença](https://unsplash.com/license) permite baixar e usar de graça, sem exigir crédito. A licença não trata de marcas, e as que aparecem nas fotos pertencem aos seus donos.
 
 **Endereço de entrega:** CEP, rua, número, complemento (opcional), bairro, cidade e UF.
 
 **Buscar CEP:** ao completar os 8 dígitos, o navegador consulta a API pública [ViaCEP](https://viacep.com.br) e preenche rua, bairro, cidade e UF. O botão **"Buscar CEP"** repete a consulta. Os campos continuam editáveis, e em CEPs que não informam rua ou bairro a pessoa completa à mão. Ao trocar de CEP, o endereço preenchido antes é apagado.
 
-## Como funciona
+## Arquitetura
+
+O código segue uma versão enxuta da arquitetura limpa: as regras ficam no centro e não conhecem React, Pagsmile nem ViaCEP.
 
 ```
 src/
-├─ app/               página (export estático)
-├─ components/        UI: produtos, carrinho, formulário, endereço, cartão, status
-├─ hooks/             use-checkout (estados e gateway), use-cep-lookup, use-cart-actions
-├─ data/products.ts   catálogo fixo
-└─ lib/
-   ├─ cart.ts, cart-state.ts   regras e estado do carrinho
-   ├─ cep.ts             máscara do CEP e consulta ao ViaCEP
-   ├─ utils/             CPF e formatação de valores
-   └─ payment/
-      ├─ types.ts            contrato PaymentGateway
-      ├─ checkout-state.ts   máquina de estados
-      ├─ mock-gateway.ts     gateway de demonstração
-      ├─ pagsmile-*.ts       adaptador do SDK, config e carregador do script
-      ├─ prepay.ts           ponto onde o servidor entraria
-      └─ create-gateway.ts   escolhe mock ou Pagsmile
+├─ domain/            regras puras e contratos, sem nenhuma biblioteca
+│  ├─ cart, cpf, address, money, digits, product
+│  ├─ order           monta o pedido (total e dados sem máscara)
+│  └─ payment         contrato PaymentGateway
+├─ application/       estado e ações da tela
+│  ├─ cart/           store do carrinho e ações com avisos
+│  ├─ address/        busca de endereço por CEP
+│  └─ checkout/       máquina de estados, validação do formulário e pagamento
+├─ infrastructure/    o que vem de fora
+│  ├─ catalog/        catálogo fixo
+│  ├─ address/        consulta ao ViaCEP
+│  └─ payment/        mock, adaptador da Pagsmile e a escolha entre eles
+├─ components/        interface: catalog, cart, checkout, layout e ui (peças comuns)
+└─ app/               página (export estático); storefront.tsx liga as camadas
 ```
+
+| Camada           | Pode importar de              |
+| ---------------- | ----------------------------- |
+| `domain`         | nada de fora da própria pasta |
+| `application`    | `domain`                      |
+| `infrastructure` | `domain`                      |
+| `components`     | `domain` e `application`      |
+| `app`            | todas (é onde tudo é ligado)  |
+
+O ESLint verifica essa tabela, então um import que fura uma fronteira falha no `npm run lint` e no commit.
+
+**Simplificação consciente:** `application` usa React, Zustand, Zod e Sonner. Em um projeto deste tamanho, isolar também essas bibliotecas criaria arquivos sem ganho prático.
 
 **Fluxo de estados:** `idle → loading → started → success | cancelled | failed`. Transições inválidas são ignoradas, então um clique duplo em "Pagar" não inicia dois pagamentos. Depois de falha ou cancelamento, é possível tentar de novo.
 
 **Decisões principais**
 
-- **Interface `PaymentGateway`:** a UI não conhece a Pagsmile. Trocar mock por SDK é trocar o que `createGateway` devolve.
+- **Interface `PaymentGateway`:** os componentes não importam nada da Pagsmile nem do mock. O gateway informa do que precisa (campos de cartão, seletor de cenário) e a tela se adapta. Trocar mock por SDK é trocar o que `createGateway` devolve.
+- **Busca de CEP como contrato (`AddressLookup`):** trocar o ViaCEP por outro serviço muda só a infraestrutura.
 - **Valores em centavos inteiros:** evita erros de ponto flutuante. A formatação em reais só acontece na exibição.
-- **Funções puras para carrinho e CPF:** são testadas sem renderizar nada.
+- **Funções puras no domínio:** carrinho, CPF, CEP e pedido são testados sem renderizar nada.
 - **`AbortSignal`:** o botão "Cancelar pagamento" interrompe o fluxo. Cada tentativa tem seu próprio controlador, então o resultado atrasado de uma tentativa cancelada não afeta a seguinte. O SDK da Pagsmile não aceita cancelamento, então nesse caso o app só para de esperar por ele. Cancelar na tela **não** garante que nada foi enviado ao gateway.
 - **Export estático (`output: "export"`):** deixa o projeto hospedável em qualquer lugar estático. Esse modo sozinho não bloqueia código de servidor, por isso existe o `check:static`.
 
@@ -137,9 +151,9 @@ src/
 
 ## Testes
 
-`npm test` roda 56 testes em 9 arquivos:
+`npm test` roda 58 testes em 12 arquivos:
 
-- Regras e funções: carrinho, CPF, esquema de validação, máquina de estados e consulta de CEP (com `fetch` simulado, sem rede).
+- Regras e funções: carrinho, CPF, montagem do pedido, formatação de valores, esquema de validação, máquina de estados e consulta de CEP (com `fetch` simulado, sem rede).
 - Gateways: mock (sucesso, falha, cancelamento) e adaptador Pagsmile com um SDK falso (parâmetros de inicialização, sucesso, erro, status recusado, cancelamento no meio, cancelamento antes de começar).
 - Fluxo da tela: carrinho vazio, validação, máscara do CPF, sucesso, falha com nova tentativa, cancelamento, modo Pagsmile, endereço preenchido pelo CEP, CEP inexistente e falha na consulta.
 - Página: título da loja e selo de modo demonstração.

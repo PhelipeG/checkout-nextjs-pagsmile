@@ -1,8 +1,9 @@
-import { MockGateway, type MockScenario } from "./mock-gateway";
-import { readPagsmileConfig } from "./pagsmile-config";
-import { PagsmileGateway } from "./pagsmile-gateway";
-import { MockPrepayIdProvider } from "./prepay";
-import type { PaymentGateway } from "./types";
+import type { PaymentGateway, PaymentScenario } from "@/domain/payment";
+
+import { MockGateway } from "./mock-gateway";
+import { readPagsmileConfig } from "./pagsmile/pagsmile-config";
+import { PagsmileGateway } from "./pagsmile/pagsmile-gateway";
+import { MockPrepayIdProvider } from "./pagsmile/prepay";
 
 /**
  * Com NEXT_PUBLIC_PAGSMILE_APP_ID e _PUBLIC_KEY → adaptador Pagsmile (SDK).
@@ -11,7 +12,7 @@ import type { PaymentGateway } from "./types";
  * O Next só troca process.env.NEXT_PUBLIC_* quando o nome é escrito por extenso,
  * por isso cada variável é lida uma a uma.
  */
-export function createGateway(scenario: MockScenario = "success"): PaymentGateway {
+export function createGateway(scenario: PaymentScenario = "success"): PaymentGateway {
   const config = readPagsmileConfig({
     appId: process.env.NEXT_PUBLIC_PAGSMILE_APP_ID,
     publicKey: process.env.NEXT_PUBLIC_PAGSMILE_PUBLIC_KEY,

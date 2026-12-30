@@ -3,14 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useCartStore } from "@/lib/cart-state";
-import { useCheckoutStore } from "@/lib/payment/checkout-state";
-import { MockGateway } from "@/lib/payment/mock-gateway";
-import { PagsmileGateway } from "@/lib/payment/pagsmile-gateway";
-import type { PagsmileGlobal } from "@/lib/payment/pagsmile-sdk";
-import { MockPrepayIdProvider } from "@/lib/payment/prepay";
+import { useCartStore } from "@/application/cart/cart-store";
+import { useCheckoutStore } from "@/application/checkout/checkout-store";
+import { MockGateway } from "@/infrastructure/payment/mock-gateway";
+import { PagsmileGateway } from "@/infrastructure/payment/pagsmile/pagsmile-gateway";
+import type { PagsmileGlobal } from "@/infrastructure/payment/pagsmile/pagsmile-sdk";
+import { MockPrepayIdProvider } from "@/infrastructure/payment/pagsmile/prepay";
 
-import { Checkout } from "./checkout";
+import { Storefront } from "./storefront";
 
 const fastFactory = (scenario: "success" | "failed") => new MockGateway({ scenario, delayMs: 0 });
 const slowFactory = (scenario: "success" | "failed") =>
@@ -48,7 +48,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("Checkout", () => {
+describe("Storefront", () => {
   it("com o gateway Pagsmile mostra os campos do cartão e conclui com SDK simulado", async () => {
     const user = userEvent.setup();
     const sdk = {
@@ -61,7 +61,7 @@ describe("Checkout", () => {
         async () => sdk,
       );
 
-    render(<Checkout gatewayFactory={factory} />);
+    render(<Storefront gatewayFactory={factory} />);
     expect(screen.getByLabelText("Número do cartão")).toBeInTheDocument();
     expect(screen.queryByLabelText("Cenário da simulação")).not.toBeInTheDocument();
 
@@ -74,7 +74,7 @@ describe("Checkout", () => {
     const success = vi.spyOn(toast, "success");
     const info = vi.spyOn(toast, "info");
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.click(screen.getByRole("button", { name: "Adicionar Camiseta básica" }));
     expect(success).toHaveBeenLastCalledWith(
       "Camiseta básica adicionado ao carrinho",
@@ -89,7 +89,7 @@ describe("Checkout", () => {
 
   it("não remove o item quando a quantidade é apagada para digitar outra", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.click(screen.getByRole("button", { name: "Adicionar Camiseta básica" }));
     const field = screen.getByLabelText("Quantidade de Camiseta básica");
 
@@ -109,7 +109,7 @@ describe("Checkout", () => {
   it("avisa o limite em vez de dizer que adicionou", async () => {
     const warning = vi.spyOn(toast, "warning");
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     const add = screen.getByRole("button", { name: "Adicionar Camiseta básica" });
     for (let i = 0; i < 11; i++) await user.click(add);
     expect(warning).toHaveBeenCalledExactlyOnceWith(
@@ -122,7 +122,7 @@ describe("Checkout", () => {
     const loading = vi.spyOn(toast, "loading");
     const success = vi.spyOn(toast, "success");
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await addProductAndFill(user);
     await user.click(screen.getByRole("button", { name: "Pagar" }));
     await screen.findByText("Pedido simulado concluído");
@@ -136,7 +136,7 @@ describe("Checkout", () => {
   it("avisa quando há campos inválidos", async () => {
     const error = vi.spyOn(toast, "error");
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.click(screen.getByRole("button", { name: "Adicionar Camiseta básica" }));
     await user.click(screen.getByRole("button", { name: "Pagar" }));
     await screen.findByText("CPF inválido");
@@ -147,7 +147,7 @@ describe("Checkout", () => {
     const user = userEvent.setup();
     const gateway = new MockGateway({ delayMs: 0 });
     const pay = vi.spyOn(gateway, "pay");
-    render(<Checkout gatewayFactory={() => gateway} />);
+    render(<Storefront gatewayFactory={() => gateway} />);
     await addProductAndFill(user);
 
     expect(screen.getByLabelText("CEP")).toHaveValue("01001-000");
@@ -168,7 +168,7 @@ describe("Checkout", () => {
 
   it("limpa o endereço anterior quando o novo CEP não existe", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await addProductAndFill(user);
     await user.clear(screen.getByLabelText("CEP"));
     await user.type(screen.getByLabelText("CEP"), "99999999");
@@ -181,7 +181,7 @@ describe("Checkout", () => {
   it("permite preencher à mão se a consulta do CEP falhar", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.type(screen.getByLabelText("CEP"), "01001000");
 
     expect(await screen.findByText(/não foi possível consultar o CEP/i)).toBeInTheDocument();
@@ -191,7 +191,7 @@ describe("Checkout", () => {
 
   it("não fica preso em carregamento se sair da tela durante o pagamento", async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<Checkout gatewayFactory={slowFactory} />);
+    const { unmount } = render(<Storefront gatewayFactory={slowFactory} />);
     await addProductAndFill(user);
     await user.click(screen.getByRole("button", { name: "Pagar" }));
     expect(useCheckoutStore.getState().checkout.status).toBe("loading");
@@ -201,13 +201,13 @@ describe("Checkout", () => {
   });
 
   it("desabilita o pagamento com carrinho vazio", () => {
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     expect(screen.getByRole("button", { name: "Pagar" })).toBeDisabled();
   });
 
   it("mostra erros de validação sem iniciar o pagamento", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.click(screen.getByRole("button", { name: "Adicionar Camiseta básica" }));
     await user.click(screen.getByRole("button", { name: "Pagar" }));
 
@@ -217,14 +217,14 @@ describe("Checkout", () => {
 
   it("aplica a máscara no CPF enquanto digita", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.type(screen.getByLabelText("CPF"), "11144477735");
     expect(screen.getByLabelText("CPF")).toHaveValue("111.444.777-35");
   });
 
   it("conclui o fluxo de sucesso em modo demonstração", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await addProductAndFill(user);
     await user.click(screen.getByRole("button", { name: "Pagar" }));
 
@@ -234,7 +234,7 @@ describe("Checkout", () => {
 
   it("mostra o estado de falha e permite tentar de novo", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={fastFactory} />);
+    render(<Storefront gatewayFactory={fastFactory} />);
     await user.selectOptions(screen.getByLabelText("Cenário da simulação"), "failed");
     await addProductAndFill(user);
     await user.click(screen.getByRole("button", { name: "Pagar" }));
@@ -246,7 +246,7 @@ describe("Checkout", () => {
 
   it("permite cancelar um pagamento em andamento", async () => {
     const user = userEvent.setup();
-    render(<Checkout gatewayFactory={slowFactory} />);
+    render(<Storefront gatewayFactory={slowFactory} />);
     await addProductAndFill(user);
     await user.click(screen.getByRole("button", { name: "Pagar" }));
 

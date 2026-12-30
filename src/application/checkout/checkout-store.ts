@@ -1,7 +1,6 @@
 import { create } from "zustand";
 
-import type { MockScenario } from "./mock-gateway";
-import type { PaymentResult } from "./types";
+import type { PaymentResult, PaymentScenario } from "@/domain/payment";
 
 export type CheckoutState =
   | { status: "idle" }
@@ -14,8 +13,8 @@ export type CheckoutState =
 type CheckoutStore = {
   checkout: CheckoutState;
   /** Cenário da simulação; fica fora de `checkout` para sobreviver ao reset. */
-  scenario: MockScenario;
-  setScenario: (scenario: MockScenario) => void;
+  scenario: PaymentScenario;
+  setScenario: (scenario: PaymentScenario) => void;
   submit: () => void;
   markStarted: (simulated: boolean) => void;
   succeed: (result: PaymentResult) => void;

@@ -1,12 +1,13 @@
-import type { CheckoutOrder, PaymentGateway, PaymentResult } from "./types";
+import type { CheckoutOrder } from "@/domain/order";
+import type { PaymentGateway, PaymentResult, PaymentScenario } from "@/domain/payment";
 
-export type MockScenario = "success" | "failed";
-type MockOptions = { scenario?: MockScenario; delayMs?: number };
+type MockOptions = { scenario?: PaymentScenario; delayMs?: number };
 
 export class MockGateway implements PaymentGateway {
   readonly name = "Mock (demonstração)";
   readonly isMock = true;
-  private readonly scenario: MockScenario;
+  readonly supportsScenarios = true;
+  private readonly scenario: PaymentScenario;
   private readonly delayMs: number;
 
   constructor({ scenario = "success", delayMs = 1200 }: MockOptions = {}) {

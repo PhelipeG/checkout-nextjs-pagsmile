@@ -1,15 +1,13 @@
 "use client";
 
 import { LoaderCircle, MapPin, Search } from "lucide-react";
-import type { ComponentProps } from "react";
 import type { FieldErrors, UseFormReturn } from "react-hook-form";
 
-import { type CepStatus, useCepLookup } from "@/hooks/use-cep-lookup";
-import { formatCep } from "@/lib/cep";
-import type { CheckoutFormValues } from "@/lib/payment/schema/checkout-schema";
-
-import { FieldError } from "./field-error";
-import { inputClass, sectionTitleClass } from "./input-class";
+import { type CepStatus, useCepLookup } from "@/application/address/use-cep-lookup";
+import type { CheckoutFormValues } from "@/application/checkout/checkout-schema";
+import { Field } from "@/components/ui/field";
+import { sectionTitleClass } from "@/components/ui/styles";
+import { type AddressLookup, formatCep } from "@/domain/address";
 
 const STATUS_MESSAGE: Record<CepStatus, string> = {
   idle: "",
@@ -19,36 +17,16 @@ const STATUS_MESSAGE: Record<CepStatus, string> = {
   error: "Não foi possível consultar o CEP. Tente de novo ou preencha o endereço.",
 };
 
-type FieldProps = ComponentProps<"input"> & { name: string; label: string; error?: string };
-
-function Field({ name, label, error, className, ...props }: FieldProps) {
-  return (
-    <div className={className}>
-      <label htmlFor={name} className="text-sm font-medium">
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${name}-error` : undefined}
-        className={inputClass}
-        {...props}
-      />
-      {error && <FieldError id={`${name}-error`} message={error} />}
-    </div>
-  );
-}
-
 type Props = {
   form: UseFormReturn<CheckoutFormValues>;
   errors: FieldErrors<CheckoutFormValues>;
+  lookupAddress: AddressLookup;
   disabled?: boolean;
 };
 
-export function AddressFields({ form, errors, disabled }: Props) {
+export function AddressFields({ form, errors, lookupAddress, disabled }: Props) {
   const { register, setValue, getValues, trigger } = form;
-  const { status, search } = useCepLookup((address) => {
+  const { status, search } = useCepLookup(lookupAddress, (address) => {
     for (const field of ["street", "neighborhood", "city", "state"] as const) {
       // Só valida campo preenchido, para não acusar erro antes de a pessoa digitar.
       setValue(field, address[field], { shouldValidate: address[field] !== "" });

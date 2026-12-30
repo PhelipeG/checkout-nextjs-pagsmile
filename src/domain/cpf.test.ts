@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { formatCpf, isValidCpf, onlyDigits } from "./cpf";
+import { formatCpf, isValidCpf } from "./cpf";
+import { onlyDigits } from "./digits";
 
 describe("cpf", () => {
   it("aceita CPF válido, com ou sem máscara", () => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchAddressByCep, formatCep } from "./cep";
+import { fetchAddressByCep } from "./via-cep";
 
 function stubFetch(body: unknown, status = 200) {
   const fetchMock = vi.fn(async () => new Response(JSON.stringify(body), { status }));
@@ -9,13 +9,6 @@ function stubFetch(body: unknown, status = 200) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
-
-describe("formatCep", () => {
-  it("aplica a máscara e limita a 8 dígitos", () => {
-    expect(formatCep("010")).toBe("010");
-    expect(formatCep("01001000999")).toBe("01001-000");
-  });
-});
 
 describe("fetchAddressByCep", () => {
   it("converte a resposta do ViaCEP", async () => {

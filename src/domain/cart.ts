@@ -1,6 +1,6 @@
-import type { Product } from "@/data/products";
+import type { Product } from "./product";
 
-import type { CartItem } from "./payment/types";
+export type CartItem = Pick<Product, "id" | "name" | "priceCents"> & { quantity: number };
 
 export const MAX_QUANTITY = 10;
 
@@ -28,4 +28,9 @@ export function removeItem(cart: CartItem[], id: string): CartItem[] {
 
 export function totalCents(cart: CartItem[]): number {
   return cart.reduce((sum, i) => sum + i.priceCents * i.quantity, 0);
+}
+
+/** Unidades no carrinho, somando as quantidades. */
+export function countItems(cart: CartItem[]): number {
+  return cart.reduce((sum, i) => sum + i.quantity, 0);
 }

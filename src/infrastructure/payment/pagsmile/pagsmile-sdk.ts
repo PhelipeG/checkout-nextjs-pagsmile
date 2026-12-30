@@ -1,13 +1,15 @@
+import type { CardFieldIds } from "@/domain/payment";
+
 export const PAGSMILE_SDK_URL = "https://res.pagsmile.com/lib/js/pagsmile.min.js";
 
 /** IDs dos inputs do cartão: o SDK lê os valores direto destes elementos. */
-export const CARD_FIELD_IDS = {
+export const CARD_FIELD_IDS: CardFieldIds = {
   name: "card-name",
   number: "card-number",
   expMonth: "exp-month",
   expYear: "exp-year",
   cvv: "card-cvv",
-} as const;
+};
 
 export type PagsmileClient = {
   createOrder(extra?: {

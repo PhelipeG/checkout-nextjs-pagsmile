@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-import { isBusy, useCheckoutStore } from "@/lib/payment/checkout-state";
-import type { CheckoutOrder, PaymentGateway } from "@/lib/payment/types";
+import type { CheckoutOrder } from "@/domain/order";
+import type { PaymentGateway } from "@/domain/payment";
+
+import { isBusy, useCheckoutStore } from "./checkout-store";
 
 export function useCheckout(gateway: PaymentGateway) {
   const state = useCheckoutStore((s) => s.checkout);

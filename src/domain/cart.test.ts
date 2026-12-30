@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { products } from "@/data/products";
+import { addItem, countItems, MAX_QUANTITY, removeItem, setQuantity, totalCents } from "./cart";
+import type { Product } from "./product";
 
-import { addItem, MAX_QUANTITY, removeItem, setQuantity, totalCents } from "./cart";
-import { formatBRL } from "./utils/format";
-
-const [camiseta, caneca] = products;
+const product = (id: string, priceCents: number): Product => ({
+  id,
+  name: id,
+  description: "",
+  priceCents,
+  image: "",
+});
+const camiseta = product("camiseta", 5990);
+const caneca = product("caneca", 3490);
 
 describe("cart", () => {
   it("adiciona item novo com quantidade 1", () => {
@@ -46,7 +52,8 @@ describe("cart", () => {
     expect(totalCents(cart)).toBe(5990 * 3 + 3490);
   });
 
-  it("formata centavos em reais", () => {
-    expect(formatBRL(5990).replace(/\s/g, " ")).toBe("R$ 59,90");
+  it("conta as unidades, não os produtos diferentes", () => {
+    const cart = setQuantity(addItem(addItem([], camiseta), caneca), camiseta.id, 3);
+    expect(countItems(cart)).toBe(4);
   });
 });

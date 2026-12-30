@@ -2,11 +2,12 @@
 
 import { ShoppingCart } from "lucide-react";
 
-import { useCartStore } from "@/lib/cart-state";
+import { useCartStore } from "@/application/cart/cart-store";
+import { countItems } from "@/domain/cart";
 
 /** Atalho para o carrinho: no celular ele fica abaixo de todos os produtos. */
 export function CartButton() {
-  const count = useCartStore((s) => s.items.reduce((sum, item) => sum + item.quantity, 0));
+  const count = useCartStore((s) => countItems(s.items));
 
   return (
     <a

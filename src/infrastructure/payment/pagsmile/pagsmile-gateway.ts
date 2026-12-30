@@ -1,7 +1,9 @@
+import type { CheckoutOrder } from "@/domain/order";
+import type { PaymentGateway, PaymentResult } from "@/domain/payment";
+
 import type { PagsmileConfig } from "./pagsmile-config";
 import { CARD_FIELD_IDS, loadPagsmileSdk, type PagsmileGlobal } from "./pagsmile-sdk";
 import type { PrepayIdProvider } from "./prepay";
-import type { CheckoutOrder, PaymentGateway, PaymentResult } from "./types";
 
 const ABORTED = Symbol("aborted");
 
@@ -18,7 +20,7 @@ function raceAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T | ty
 export class PagsmileGateway implements PaymentGateway {
   readonly name: string;
   readonly isMock: boolean;
-  readonly requiresCardFields = true;
+  readonly cardFieldIds = CARD_FIELD_IDS;
 
   private readonly config: PagsmileConfig;
   private readonly prepay: PrepayIdProvider;

@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { type CepAddress, fetchAddressByCep } from "@/lib/cep";
-import { onlyDigits } from "@/lib/utils/cpf";
+import { type AddressLookup, type CepAddress, isCompleteCep } from "@/domain/address";
+import { onlyDigits } from "@/domain/digits";
 
 export type CepStatus = "idle" | "loading" | "found" | "not_found" | "error";
 
 const TIMEOUT_MS = 8000;
 const EMPTY: CepAddress = { street: "", neighborhood: "", city: "", state: "" };
 
-export function useCepLookup(onAddress: (address: CepAddress) => void) {
+export function useCepLookup(lookup: AddressLookup, onAddress: (address: CepAddress) => void) {
   const [status, setStatus] = useState<CepStatus>("idle");
   const abortRef = useRef<AbortController | null>(null);
   const requestedRef = useRef(""); // último CEP consultado
@@ -31,7 +31,7 @@ export function useCepLookup(onAddress: (address: CepAddress) => void) {
     requestedRef.current = digits;
 
     abortCurrent(); // uma resposta antiga não pode sobrescrever a nova
-    if (digits.length !== 8) {
+    if (!isCompleteCep(digits)) {
       setStatus("idle");
       if (force) toast.warning("Digite os 8 dígitos do CEP");
       return;
@@ -61,7 +61,7 @@ export function useCepLookup(onAddress: (address: CepAddress) => void) {
     }, TIMEOUT_MS);
 
     try {
-      const address = await fetchAddressByCep(digits, controller.signal);
+      const address = await lookup(digits, controller.signal);
       if (controller.signal.aborted) return;
       if (address) {
         filledRef.current = digits;

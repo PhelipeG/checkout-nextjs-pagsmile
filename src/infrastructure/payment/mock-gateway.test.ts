@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { CheckoutOrder } from "@/domain/order";
+
 import { MockGateway } from "./mock-gateway";
-import type { CheckoutOrder } from "./types";
 
 const order: CheckoutOrder = {
   items: [{ id: "1", name: "Camiseta", priceCents: 5990, quantity: 1 }],
