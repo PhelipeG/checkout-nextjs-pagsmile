@@ -1,9 +1,9 @@
 # Minha Loja — Checkout front-end com Pagsmile (sandbox)
 
-Mini e-commerce **100% front-end** feito para o desafio técnico _Front-end Júnior_ da Juntos Se Faz: catálogo, carrinho, formulário com validação e fluxo de pagamento com o gateway **Pagsmile** em ambiente de testes.
+Mini e-commerce **100% front-end** feito para o desafio técnico _Front-end Júnior_ da Juntos Se Faz: catálogo com imagens, carrinho, formulário com validação, endereço de entrega com busca de CEP e fluxo de pagamento com o gateway **Pagsmile** em ambiente de testes.
 
 - **Stack:** Next.js 16 (export estático), React 19, TypeScript, Tailwind CSS 4, React Hook Form + Zod, Vitest + Testing Library.
-- **Bibliotecas de apoio:** Zustand (estado do carrinho e do checkout), ESLint com `eslint-plugin-import` (regras de importação), Prettier (formatação) e Husky (checa formatação, lint e testes antes de cada commit).
+- **Bibliotecas de apoio:** Zustand (estado do carrinho e do checkout), ESLint com `eslint-plugin-import` (regras de importação), Prettier (formatação) Husky (checa formatação, lint e testes antes de cada commit), Sonner (avisos na tela) e Lucide (ícones).
 - **Sem back-end:** não existe API, servidor nem Server Action neste projeto, como o enunciado pede. Um script (`npm run check:static`) roda antes do build e falha se encontrar esse tipo de código.
 
 ## Status da integração com a Pagsmile (leia primeiro)
@@ -13,7 +13,7 @@ Esta seção descreve com exatidão o que foi e o que **não** foi verificado.
 **O que foi implementado**
 
 - Adaptador real do **SDK de navegador da Pagsmile** (`src/lib/payment/pagsmile-gateway.ts`): carrega `pagsmile.min.js`, chama `Pagsmile.setPublishableKey` (região `BRA`, `app_id` e `public_key` públicos) e `createOrder`, com os campos do cartão lidos pelo SDK.
-- As credenciais vêm de variáveis `NEXT_PUBLIC_*`. Sem elas, o app roda em **modo demonstração** (mock identificado na tela).
+- As credenciais vêm de variáveis `NEXT_PUBLIC_*`. Sem elas, o app roda em **modo demonstração** (mock identificado na tela e por um selo na barra superior).
 
 **O que depende de servidor e está simulado**
 
@@ -72,16 +72,26 @@ Sem `APP_ID` e `PUBLIC_KEY`, o app usa o mock de demonstração (com seletor de 
 | `npm run lint`         | ESLint                                                                       |
 | `npm run check:static` | Falha se houver Route Handler, `"use server"` ou referência a `security_key` |
 
+## Catálogo e endereço de entrega
+
+**Catálogo:** oito produtos com foto, descrição e preço, definidos em `src/data/products.ts`. As fotos ficam no próprio projeto (`public/products/`), então a página não depende de um site de imagens no ar. Elas são do Unsplash, cuja [licença](https://unsplash.com/license) permite baixar e usar de graça, sem exigir crédito. A licença não trata de marcas, e as que aparecem nas fotos pertencem aos seus donos.
+
+**Endereço de entrega:** CEP, rua, número, complemento (opcional), bairro, cidade e UF.
+
+**Buscar CEP:** ao completar os 8 dígitos, o navegador consulta a API pública [ViaCEP](https://viacep.com.br) e preenche rua, bairro, cidade e UF. O botão **"Buscar CEP"** repete a consulta. Os campos continuam editáveis, e em CEPs que não informam rua ou bairro a pessoa completa à mão. Ao trocar de CEP, o endereço preenchido antes é apagado.
+
 ## Como funciona
 
 ```
 src/
 ├─ app/               página (export estático)
-├─ components/        UI: produtos, carrinho, formulário, campos do cartão, status
-├─ hooks/use-checkout liga a máquina de estados ao gateway
+├─ components/        UI: produtos, carrinho, formulário, endereço, cartão, status
+├─ hooks/             use-checkout (estados e gateway), use-cep-lookup, use-cart-actions
 ├─ data/products.ts   catálogo fixo
 └─ lib/
-   ├─ cart.ts, cpf.ts, format.ts, checkout-schema.ts   regras puras
+   ├─ cart.ts, cart-state.ts   regras e estado do carrinho
+   ├─ cep.ts             máscara do CEP e consulta ao ViaCEP
+   ├─ utils/             CPF e formatação de valores
    └─ payment/
       ├─ types.ts            contrato PaymentGateway
       ├─ checkout-state.ts   máquina de estados
@@ -105,23 +115,32 @@ src/
 
 - Formulário com **React Hook Form + Zod**: nome e sobrenome, e-mail e CPF (validação dos dígitos verificadores, com máscara enquanto digita). O CPF validado só confere o formato, não consulta a Receita.
 - Estados visíveis na interface: carregando, pagamento iniciado, sucesso, cancelamento e falha, com mensagens em português.
+- Endereço obrigatório, exceto o complemento.
 - Campos com `label`, erros anunciados com `role="alert"` e `aria-describedby`, `aria-invalid` nos campos inválidos, botões com nome acessível e foco visível.
-- Layout responsivo (uma coluna no celular, duas no desktop).
+- Layout responsivo: no celular é uma coluna, com atalho para o carrinho na barra superior. No desktop, o checkout fica ao lado dos produtos (até 3 colunas).
 
-## Segurança no cliente
+## Segurança e privacidade
 
 - Apenas chaves públicas no código e nas variáveis `NEXT_PUBLIC_*`.
 - Os dados do cartão ficam em inputs não controlados lidos pelo SDK: não passam por estado do React, não são salvos e não são registrados em log.
 - O CPF é enviado ao SDK somente com dígitos. Nada é persistido no navegador.
 - `.env*` está no `.gitignore` (exceto `.env.example`).
 
+**Dados que saem do navegador para terceiros**
+
+- **ViaCEP:** o CEP digitado é enviado a `viacep.com.br` assim que tem 8 dígitos (ou ao clicar em "Buscar CEP"). Nome, e-mail, CPF e o restante do endereço não vão nessa consulta.
+- **Pagsmile** (só com credenciais configuradas): o SDK é carregado de `res.pagsmile.com` ao pagar, lê os dados do cartão e recebe o e-mail e o CPF. O endereço de entrega não é enviado.
+
+**Se a consulta do CEP falhar** (sem rede, erro do ViaCEP ou mais de 8 segundos sem resposta), a tela avisa e a pessoa pode tentar de novo ou preencher o endereço à mão. Um CEP inexistente também gera aviso. Nos dois casos o pagamento não fica bloqueado.
+
 ## Testes
 
-`npm test` roda 55 testes em 9 arquivos:
+`npm test` roda 56 testes em 9 arquivos:
 
-- Regras puras: carrinho, CPF, esquema de validação, máquina de estados.
+- Regras e funções: carrinho, CPF, esquema de validação, máquina de estados e consulta de CEP (com `fetch` simulado, sem rede).
 - Gateways: mock (sucesso, falha, cancelamento) e adaptador Pagsmile com um SDK falso (parâmetros de inicialização, sucesso, erro, status recusado, cancelamento no meio, cancelamento antes de começar).
-- Fluxo da tela: carrinho vazio, validação, máscara do CPF, sucesso, falha com nova tentativa, cancelamento e modo Pagsmile.
+- Fluxo da tela: carrinho vazio, validação, máscara do CPF, sucesso, falha com nova tentativa, cancelamento, modo Pagsmile, endereço preenchido pelo CEP, CEP inexistente e falha na consulta.
+- Página: título da loja e selo de modo demonstração.
 
 Antes de cada commit: `npm run typecheck && npm run lint && npm test && npm run build`.
 

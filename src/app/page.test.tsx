@@ -8,4 +8,9 @@ describe("Home", () => {
     render(<Home />);
     expect(screen.getByRole("heading", { name: /minha loja/i })).toBeInTheDocument();
   });
+
+  it("indica na barra superior que está em modo demonstração", () => {
+    render(<Home />);
+    expect(screen.getByRole("banner")).toHaveTextContent("Modo demonstração");
+  });
 });

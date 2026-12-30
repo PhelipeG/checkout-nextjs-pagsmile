@@ -2,6 +2,7 @@ import { ShieldCheck, Store } from "lucide-react";
 
 import { CartButton } from "@/components/cart-button";
 import { Checkout } from "@/components/checkout";
+import { DemoBadge } from "@/components/demo-badge";
 
 export default function Home() {
   return (
@@ -13,11 +14,12 @@ export default function Home() {
           </span>
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">Minha Loja</h1>
-            <p className="flex items-center gap-1 text-xs text-slate-600 sm:text-sm">
+            <p className="hidden items-center gap-1 text-xs text-slate-600 min-[400px]:flex sm:text-sm">
               <ShieldCheck aria-hidden="true" className="size-4 shrink-0 text-emerald-600" />
               <span className="truncate">Pagamento em ambiente de testes</span>
             </p>
           </div>
+          <DemoBadge />
           <CartButton />
         </div>
       </header>
