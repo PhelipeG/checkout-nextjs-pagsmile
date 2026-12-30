@@ -179,17 +179,25 @@ Antes de cada commit: `npm run typecheck && npm run lint && npm test && npm run 
 
 ## Uso de inteligência artificial
 
-Este projeto foi desenvolvido com apoio do **Claude (Anthropic)**, usado como professor e par de programação: gerou o código passo a passo com explicações, que eu reproduzi e executei etapa por etapa, junto com testes, e ajudou a pesquisar a documentação da Pagsmile. O histórico de commits mostra a ordem de construção.
+**Ferramenta:** Claude (Anthropic), em conversas de chat, como professor e par de programação.
 
-A IA ajudou em:
+**Etapas em que foi usado:** pesquisa da documentação do desafio e da Pagsmile; definição da arquitetura; escrita assistida do código, etapa por etapa, com explicações; testes; depuração; primeira versão do README.
 
-- implementação do SDK da Pagsmile;
-- criação do adaptador e dos mocks;
-- testes automatizados;
-- depuração e reprodução de erros;
-- discussão e tomada de decisões de arquitetura, que foram aprovadas por mim.
+**O que teve ajuda de IA e por quê**
 
-No redesign da interface e em correções pontuais, a IA aplicou as alterações diretamente no código e revisadas por mim.
+- Contrato `PaymentGateway`, máquina de estados e gateway mock: para chegar a uma arquitetura em que a UI não depende do gateway.
+- Adaptador do SDK da Pagsmile: a documentação é fragmentada (o `prepay_id` só aparece em outra seção, no fluxo de servidor), e a IA ajudou a ler e cruzar as páginas.
+- Validação de CPF, carrinho em centavos e testes automatizados.
+
+**O que fiz por conta própria:** [descreva: ex.: redesenho da interface, imagens e catálogo, formulário de endereço com ViaCEP, configuração de lint/Prettier/Husky, deploy].
+
+**Como revisei, validei e testei**
+
+- Reproduzi o código à mão a cada etapa e li as explicações antes de seguir.
+- Antes de cada commit: `typecheck`, `lint`, testes e `build` (o build também roda `check:static`, que barra código de servidor e referências a chave secreta).
+- Testes automatizados de regras, gateways e do fluxo da tela.
+- Testes manuais no navegador (sucesso, falha, cancelamento, validação) e no celular.
+- Testei o SDK real contra o sandbox com credenciais fictícias e confirmei que o erro é tratado na interface.
 
 ## Commits
 
